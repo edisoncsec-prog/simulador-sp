@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Virtual – Psicología Social | UNEMI</title>
+<style>
+  :root {
+    --unemi-navy: #0a2540;
+    --unemi-blue: #154360;
+    --unemi-accent: #f39c12;
+    --unemi-accent-hover: #d68910;
+    --bg-body: #f0f4f8;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-light: #e2e8f0;
+    --success-bg: #ecfdf5;
+    --success-border: #10b981;
+    --success-text: #065f46;
+    --error-bg: #fef2f2;
+    --error-border: #ef4444;
+    --error-text: #991b1b;
+    --info-bg: #eff6ff;
+    --info-border: #3b82f6;
+    --info-text: #1e40af;
+    --radius: 14px;
+    --shadow: 0 10px 25px -5px rgba(10, 37, 64, 0.08), 0 8px 10px -6px rgba(10, 37, 64, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--unemi-navy) 0%, var(--unemi-blue) 100%);
+    color: #fff;
+    padding: 1.1rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .brand-badge {
+    background: var(--unemi-accent);
+    color: var(--unemi-navy);
+    font-weight: 800;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+  }
+
+  .brand-text h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-text p {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .btn-download {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-download:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Main Container */
+  main {
+    flex: 1;
+    max-width: 920px;
+    width: 100%;
+    margin: 1.75rem auto;
+    padding: 0 1rem;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+    border: 1px solid var(--border-light);
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Start Screen */
+  .hero-badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-title {
+    font-size: 1.65rem;
+    color: var(--unemi-navy);
+    font-weight: 800;
+    margin-bottom: 0.6rem;
+    line-height: 1.25;
+  }
+
+  .hero-subtitle {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .info-box .label {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .info-box .value {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--unemi-navy);
+    margin-top: 0.2rem;
+  }
+
+  .instructions-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--unemi-accent);
+    padding: 1rem 1.25rem;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 1.75rem;
+    font-size: 0.92rem;
+  }
+
+  .instructions-box strong {
+    color: var(--unemi-navy);
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding: 0.85rem 1.6rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    background: var(--unemi-navy);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(10, 37, 64, 0.2);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--unemi-blue);
+    transform: translateY(-1px);
+  }
+
+  /* Quiz Screen */
+  .progress-wrap {
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--unemi-navy);
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag-code {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .tag-pct {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 0.2rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--unemi-navy), var(--unemi-accent));
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+
+  .question-text {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--unemi-navy);
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.95rem 1.1rem;
+    border: 2px solid var(--border-light);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+    font-size: 0.97rem;
+    color: var(--text-main);
+    width: 100%;
+  }
+
+  .option-item:hover:not(.locked) {
+    border-color: #93c5fd;
+    background: #f8fafc;
+  }
+
+  .option-item.correct {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success-text);
+    font-weight: 600;
+  }
+
+  .option-item.incorrect {
+    border-color: var(--error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+  }
+
+  .option-item.locked {
+    cursor: default;
+  }
+
+  .opt-marker {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: var(--unemi-navy);
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .option-item.correct .opt-marker {
+    background: var(--success-border);
+    color: #fff;
+  }
+
+  .option-item.incorrect .opt-marker {
+    background: var(--error-border);
+    color: #fff;
+  }
+
+  /* Feedback Box */
+  .feedback-box {
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    padding: 1.25rem;
+    border: 1px solid var(--border-light);
+    animation: fadeIn 0.25s ease;
+  }
+
+  .feedback-box.is-correct {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+  }
+
+  .feedback-box.is-incorrect {
+    background: var(--error-bg);
+    border-color: var(--error-border);
+  }
+
+  .feedback-header {
+    font-weight: 800;
+    font-size: 1.05rem;
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .feedback-box.is-correct .feedback-header { color: var(--success-text); }
+  .feedback-box.is-incorrect .feedback-header { color: var(--error-text); }
+
+  .feedback-answer {
+    background: rgba(255, 255, 255, 0.82);
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    font-size: 0.93rem;
+    color: var(--text-main);
+  }
+
+  .feedback-exp {
+    font-size: 0.94rem;
+    color: #1e293b;
+    margin-bottom: 0.85rem;
+  }
+
+  .remember-card {
+    background: var(--info-bg);
+    border-left: 4px solid var(--info-border);
+    padding: 0.8rem 1rem;
+    border-radius: 0 8px 8px 0;
+    color: var(--info-text);
+    font-size: 0.91rem;
+  }
+
+  .remember-card strong {
+    display: block;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.2rem;
+  }
+
+  .quiz-footer {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Results Screen */
+  .results-top {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 680px) {
+    .results-top { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  }
+
+  .donut-wrap {
+    position: relative;
+    width: 180px;
+    height: 180px;
+  }
+
+  .donut-wrap svg {
+    transform: rotate(-90deg);
+    width: 180px;
+    height: 180px;
+  }
+
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .donut-grade {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--unemi-navy);
+    line-height: 1;
+  }
+
+  .donut-sub {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.85rem;
+    width: 100%;
+  }
+
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 0.9rem;
+  }
+
+  .stat-card .s-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .stat-card .s-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--unemi-navy);
+    margin-top: 0.15rem;
+  }
+
+  .stat-card.ok .s-val { color: #059669; }
+  .stat-card.bad .s-val { color: #dc2626; }
+
+  .review-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--border-light);
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-light);
+    background: #f8fafc;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .filter-btn.active {
+    background: var(--unemi-navy);
+    color: #fff;
+    border-color: var(--unemi-navy);
+  }
+
+  .review-item {
+    border: 1px solid var(--border-light);
+    border-left: 5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    background: #fff;
+  }
+
+  .review-item.r-ok { border-left-color: var(--success-border); }
+  .review-item.r-bad { border-left-color: var(--error-border); }
+
+  .review-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .badge-status {
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+  }
+
+  .r-ok .badge-status { background: var(--success-bg); color: var(--success-text); }
+  .r-bad .badge-status { background: var(--error-bg); color: var(--error-text); }
+
+  .review-q {
+    font-weight: 700;
+    color: var(--unemi-navy);
+    margin-bottom: 0.65rem;
+  }
+
+  .review-detail {
+    font-size: 0.9rem;
+    background: #f8fafc;
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.6rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">UNEMI</div>
+      <div class="brand-text">
+        <h1>Simulador Virtual – Psicología Social</h1>
+        <p>Carrera de Trabajo Social • Segundo Semestre • 31 Preguntas</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-download" onclick="downloadHTML()" title="Descargar como index.html para Vercel">⬇ Descargar index.html</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- PANTALLA DE INICIO -->
+  <section id="screen-start" class="card">
+    <span class="hero-badge">UNEMI • Trabajo Social • Segundo Semestre</span>
+    <h2 class="hero-title">Simulador de Evaluación – Psicología Social</h2>
+    <p class="hero-subtitle">Entrena con las <strong>31 preguntas</strong> del banco oficial de Psicología Social. Cada intento presenta los reactivos en orden aleatorio con retroalimentación inmediata, fundamentación académica y calificación sobre 10 puntos.</p>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="label">Banco de preguntas</div>
+        <div class="value">31 Reactivos</div>
+      </div>
+      <div class="info-box">
+        <div class="label">Modalidad</div>
+        <div class="value">Opción múltiple (A–D)</div>
+      </div>
+      <div class="info-box">
+        <div class="label">Calificación</div>
+        <div class="value">Sobre 10.00 pts</div>
+      </div>
+      <div class="info-box">
+        <div class="label">Orden en cada intento</div>
+        <div class="value">Aleatorio</div>
+      </div>
+    </div>
+
+    <div class="instructions-box">
+      <strong>Características del simulador:</strong>
+      • Una pregunta por pantalla con cuatro alternativas de selección única.<br>
+      • Verificación instantánea con explicación académica y apartado «PARA RECORDAR».<br>
+      • Reporte final con gráfico de rendimiento y módulo de revisión para filtrar errores.
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">▶ Comenzar Simulador (31 Preguntas)</button>
+  </section>
+
+  <!-- PANTALLA DE PREGUNTAS -->
+  <section id="screen-quiz" class="card hidden">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="q-counter">Pregunta 1 de 31</span>
+        <div>
+          <span id="q-code" class="tag-code">Banco: P1</span>
+          <span id="q-pct" class="tag-pct">0%</span>
+        </div>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progress-fill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <div id="question-container"></div>
+
+    <div id="feedback-container" class="hidden"></div>
+
+    <div class="quiz-footer">
+      <button id="btn-next" class="btn btn-primary hidden" onclick="nextQuestion()">Siguiente pregunta →</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA DE RESULTADOS -->
+  <section id="screen-results" class="card hidden">
+    <span class="hero-badge">Simulación Completada</span>
+    <h2 class="hero-title">Resultados – Psicología Social</h2>
+    <p class="hero-subtitle">Consulta tu calificación final, el porcentaje de aciertos y repasa cada pregunta en el módulo inferior.</p>
+
+    <div class="results-top">
+      <div class="donut-wrap">
+        <svg viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="74" fill="none" stroke="#e2e8f0" stroke-width="18"></circle>
+          <circle id="donut-circle" cx="90" cy="90" r="74" fill="none" stroke="#10b981" stroke-width="18"
+                  stroke-dasharray="464.96" stroke-dashoffset="464.96" stroke-linecap="round"></circle>
+        </svg>
+        <div class="donut-center">
+          <span id="res-grade" class="donut-grade">0.00</span>
+          <span class="donut-sub">sobre 10.00 pts</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="s-label">Contestadas</div>
+          <div class="s-val" id="res-total">31</div>
+        </div>
+        <div class="stat-card ok">
+          <div class="s-label">Correctas</div>
+          <div class="s-val" id="res-correct">0</div>
+        </div>
+        <div class="stat-card bad">
+          <div class="s-label">Incorrectas</div>
+          <div class="s-val" id="res-incorrect">0</div>
+        </div>
+        <div class="stat-card ok">
+          <div class="s-label">% Aciertos</div>
+          <div class="s-val" id="res-pct-ok">0%</div>
+        </div>
+        <div class="stat-card bad">
+          <div class="s-label">% Errores</div>
+          <div class="s-val" id="res-pct-bad">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="startQuiz()">↻ Volver a realizar con nuevo orden aleatorio</button>
+    </div>
+
+    <div class="review-controls">
+      <h3 style="color:var(--unemi-navy); font-size:1.15rem;">Revisión y Reforzamiento (31 Preguntas)</h3>
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="filterReview('all', this)">Todas (31)</button>
+        <button class="filter-btn" onclick="filterReview('incorrect', this)">Solo errores</button>
+        <button class="filter-btn" onclick="filterReview('correct', this)">Correctas</button>
+      </div>
+    </div>
+
+    <div id="review-list"></div>
+  </section>
+</main>
+
+<footer>
+  Simulador Académico Universitario • Psicología Social • Carrera de Trabajo Social – UNEMI
+</footer>
+
+<script>
+const QUESTIONS_DB = [
+  {
+    id: "P1",
+    question: "¿Quién formuló la Teoría de la Reactancia Psicológica y en qué año?",
+    options: [
+      { key: "a", text: "Leon Festinger, 1957." },
+      { key: "b", text: "Jack Brehm, 1966." },
+      { key: "c", text: "Solomon Asch, 1951." },
+      { key: "d", text: "Albert Bandura, 1977." }
+    ],
+    correct: "b",
+    explanation: "Jack Brehm desarrolló la teoría de la reactancia psicológica para explicar cómo las personas reaccionan cuando sienten que su libertad de elección o comportamiento está siendo amenazada. Esa amenaza puede generar una motivación para recuperar la libertad restringida.",
+    remember: "Concepto clave: Reactancia psicológica (Jack Brehm, 1966)."
+  },
+  {
+    id: "P2",
+    question: "¿En qué consiste la defensa activa de las actitudes?",
+    options: [
+      { key: "a", text: "Ignorar completamente las opiniones de otras personas." },
+      { key: "b", text: "Contraargumentar utilizando argumentos propios." },
+      { key: "c", text: "Aceptar las opiniones contrarias sin analizarlas." },
+      { key: "d", text: "Evitar cualquier tipo de interacción social." }
+    ],
+    correct: "b",
+    explanation: "La defensa activa de las actitudes implica responder a los argumentos contrarios mediante razonamientos propios, con el propósito de proteger las creencias y opiniones personales frente a los intentos de persuasión.",
+    remember: "Concepto clave: Defensa activa de las actitudes — contraargumentar con razonamientos propios."
+  },
+  {
+    id: "P3",
+    question: "¿En qué consiste la advertencia como mecanismo de resistencia a la persuasión?",
+    options: [
+      { key: "a", text: "En aceptar inmediatamente los argumentos de quien intenta persuadir." },
+      { key: "b", text: "En tener conocimiento previo de que se será objeto de un intento de persuasión." },
+      { key: "c", text: "En evitar cualquier contacto con otras personas." },
+      { key: "d", text: "En cambiar de opinión para obtener la aceptación del grupo." }
+    ],
+    correct: "b",
+    explanation: "La advertencia consiste en informar anticipadamente a una persona que alguien intentará cambiar sus actitudes, opiniones o creencias. Esta anticipación permite prepararse mentalmente, analizar los argumentos que recibirá y desarrollar respuestas para defender su posición.",
+    remember: "Concepto clave: Resistencia anticipada a la persuasión mediante conocimiento previo."
+  },
+  {
+    id: "P4",
+    question: "¿Qué caracteriza a la evitación selectiva?",
+    options: [
+      { key: "a", text: "Buscar información que contradiga nuestras creencias." },
+      { key: "b", text: "Aceptar todos los mensajes persuasivos." },
+      { key: "c", text: "Desviar la atención de mensajes contrarios a las actitudes que se defienden." },
+      { key: "d", text: "Cambiar de actitud ante cualquier opinión diferente." }
+    ],
+    correct: "c",
+    explanation: "La evitación selectiva consiste en evitar, ignorar o reducir la exposición a información que contradice las propias actitudes, opiniones o creencias.",
+    remember: "Concepto clave: Evitación selectiva — desviar la atención de mensajes contrarios a las propias actitudes."
+  },
+  {
+    id: "P5",
+    question: "¿Cuál es la función de expresión de valores o identidad personal de las actitudes?",
+    options: [
+      { key: "a", text: "Permitir que las personas eviten relacionarse con otros." },
+      { key: "b", text: "Facilitar exclusivamente la adaptación económica." },
+      { key: "c", text: "Expresar valores, creencias e ideas centrales de la persona." },
+      { key: "d", text: "Impedir que las personas manifiesten sus opiniones." }
+    ],
+    correct: "c",
+    explanation: "Las actitudes permiten expresar aspectos importantes de la identidad personal, como los valores, las creencias y los principios que orientan el comportamiento de cada individuo.",
+    remember: "Concepto clave: Función expresiva de valores — manifestar principios, creencias e identidad personal."
+  },
+  {
+    id: "P6",
+    question: "¿En qué consiste el poder coercitivo del Estado?",
+    options: [
+      { key: "a", text: "En convencer a las personas mediante argumentos." },
+      { key: "b", text: "En permitir que cada persona actúe sin normas." },
+      { key: "c", text: "En promover únicamente acuerdos voluntarios." },
+      { key: "d", text: "En lograr obediencia mediante amenazas a la integridad o el uso de la fuerza legítima." }
+    ],
+    correct: "d",
+    explanation: "El poder coercitivo del Estado se relaciona con su capacidad de hacer cumplir las normas y decisiones mediante mecanismos de sanción y el uso legítimo de la fuerza, dentro del marco legal.",
+    remember: "Concepto clave: Poder coercitivo del Estado — obediencia mediante sanciones y uso legítimo de la fuerza."
+  },
+  {
+    id: "P7",
+    question: "¿Cómo define la Declaración Universal de los Derechos Humanos a la familia?",
+    options: [
+      { key: "a", text: "Como una organización exclusivamente económica." },
+      { key: "b", text: "Como el elemento natural y fundamental de la sociedad, que tiene derecho a la protección de la sociedad y del Estado." },
+      { key: "c", text: "Como una institución sin reconocimiento social." },
+      { key: "d", text: "Como una organización únicamente religiosa." }
+    ],
+    correct: "b",
+    explanation: "El artículo 16, numeral 3, de la Declaración Universal de los Derechos Humanos reconoce a la familia como el elemento natural y fundamental de la sociedad y establece que tiene derecho a la protección de la sociedad y del Estado.",
+    remember: "Concepto clave: Familia y derechos humanos (Art. 16.3 DUDH) — elemento natural y fundamental de la sociedad."
+  },
+  {
+    id: "P8",
+    question: "¿Cuál es una característica común de las relaciones cercanas?",
+    options: [
+      { key: "a", text: "La independencia absoluta." },
+      { key: "b", text: "La ausencia de comunicación." },
+      { key: "c", text: "La falta de vínculos emocionales." },
+      { key: "d", text: "La interdependencia." }
+    ],
+    correct: "d",
+    explanation: "Las relaciones cercanas se caracterizan por la interdependencia, porque las personas involucradas influyen mutuamente en sus emociones, pensamientos y comportamientos.",
+    remember: "Concepto clave: Interdependencia — influencia mutua en emociones, pensamientos y comportamientos."
+  },
+  {
+    id: "P9",
+    question: "¿Qué implica la modernización en el contexto de la globalización, según Larochelle (2004)?",
+    options: [
+      { key: "a", text: "El abandono de los avances tecnológicos." },
+      { key: "b", text: "La evolución de la economía, la industria y la tecnología." },
+      { key: "c", text: "La desaparición de todas las relaciones sociales." },
+      { key: "d", text: "El aislamiento de las sociedades." }
+    ],
+    correct: "b",
+    explanation: "La modernización se relaciona con los procesos de transformación de las sociedades mediante cambios económicos, industriales y tecnológicos que modifican las formas de producción, comunicación y organización social.",
+    remember: "Concepto clave: Modernización y globalización (Larochelle, 2004) — evolución económica, industrial y tecnológica."
+  },
+  {
+    id: "P10",
+    question: "¿Cuáles son los elementos constitutivos de la sociedad?",
+    options: [
+      { key: "a", text: "Económicos, políticos y religiosos." },
+      { key: "b", text: "Formal (fines), social (pensamiento y acción) y material (pluralidad)." },
+      { key: "c", text: "Individuales, familiares y educativos." },
+      { key: "d", text: "Naturales, culturales y tecnológicos." }
+    ],
+    correct: "b",
+    explanation: "La sociedad se estructura mediante elementos que permiten su organización y funcionamiento: los fines que persigue, las formas de pensamiento y acción de sus integrantes y la pluralidad de personas que la conforman.",
+    remember: "Concepto clave: Elementos constitutivos de la sociedad — Formal (fines), Social (pensamiento y acción) y Material (pluralidad)."
+  },
+  {
+    id: "P11",
+    question: "¿Cuál es la diferencia entre una norma social y una ley jurídica del Estado?",
+    options: [
+      { key: "a", text: "Ambas tienen exactamente el mismo carácter obligatorio." },
+      { key: "b", text: "La norma social siempre tiene sanciones judiciales." },
+      { key: "c", text: "La norma social es incoercible y unilateral, mientras que la ley jurídica es coercible y cuenta con respaldo institucional." },
+      { key: "d", text: "La ley jurídica depende exclusivamente de las costumbres." }
+    ],
+    correct: "c",
+    explanation: "Las normas sociales regulan comportamientos mediante costumbres y expectativas colectivas, sin que necesariamente exista una sanción estatal. Las leyes jurídicas, en cambio, son obligatorias y pueden imponerse mediante mecanismos legales.",
+    remember: "Concepto clave: Norma social = incoercible y unilateral; Ley jurídica = coercible y con respaldo institucional."
+  },
+  {
+    id: "P12",
+    question: "¿Quién realizó los experimentos sobre la influencia grupal en 1951?",
+    options: [
+      { key: "a", text: "Kurt Lewin." },
+      { key: "b", text: "Leon Festinger." },
+      { key: "c", text: "Stanley Milgram." },
+      { key: "d", text: "Solomon Asch." }
+    ],
+    correct: "d",
+    explanation: "Solomon Asch realizó experimentos sobre conformidad social en los que observó cómo las personas podían modificar sus respuestas ante la presión de la mayoría, incluso cuando la respuesta del grupo era claramente incorrecta.",
+    remember: "Concepto clave: Conformidad social — experimentos de Solomon Asch (1951)."
+  },
+  {
+    id: "P13",
+    question: "¿En qué consiste la conformidad normativa?",
+    options: [
+      { key: "a", text: "En actuar siempre de manera independiente." },
+      { key: "b", text: "En rechazar todas las reglas del grupo." },
+      { key: "c", text: "En cambiar de opinión únicamente por información científica." },
+      { key: "d", text: "En el deseo de ser aceptado por los integrantes del grupo." }
+    ],
+    correct: "d",
+    explanation: "La conformidad normativa ocurre cuando una persona adapta su comportamiento u opiniones para obtener aceptación social, evitar el rechazo o mantener buenas relaciones con los demás.",
+    remember: "Concepto clave: Influencia normativa — adaptarse al grupo para ser aceptado y evitar el rechazo."
+  },
+  {
+    id: "P14",
+    question: "¿Qué característica tienen las minorías activas según Moscovici?",
+    options: [
+      { key: "a", text: "Siempre aceptan las opiniones de la mayoría." },
+      { key: "b", text: "Evitan expresar sus ideas." },
+      { key: "c", text: "Mantienen el orden social sin producir cambios." },
+      { key: "d", text: "Innovan y hacen posible el cambio social." }
+    ],
+    correct: "d",
+    explanation: "Las minorías activas pueden influir en la sociedad al defender de manera consistente sus ideas y cuestionar las posiciones dominantes. Su influencia puede generar transformaciones sociales.",
+    remember: "Concepto clave: Minorías activas (Moscovici) — innovan y hacen posible el cambio social mediante consistencia."
+  },
+  {
+    id: "P15",
+    question: "¿Cómo es la relación entre emisor y receptor en el modelo genético de Moscovici?",
+    options: [
+      { key: "a", text: "Vertical y autoritaria." },
+      { key: "b", text: "Unidireccional y pasiva." },
+      { key: "c", text: "Simétrica, orientada al cambio social." },
+      { key: "d", text: "Exclusivamente jerárquica." }
+    ],
+    correct: "c",
+    explanation: "El modelo genético de Moscovici reconoce la capacidad de influencia de las minorías y considera que la interacción entre emisor y receptor puede ser activa y recíproca, favoreciendo el cambio social.",
+    remember: "Concepto clave: Modelo genético de influencia social — relación simétrica y recíproca orientada al cambio social."
+  },
+  {
+    id: "P16",
+    question: "¿Qué sucede cuando se rompe la unanimidad del grupo?",
+    options: [
+      { key: "a", text: "La conformidad aumenta necesariamente." },
+      { key: "b", text: "La persona pierde toda capacidad de decisión." },
+      { key: "c", text: "La influencia social desaparece por completo." },
+      { key: "d", text: "La conformidad disminuye." }
+    ],
+    correct: "d",
+    explanation: "Cuando una persona observa que no todos los integrantes del grupo están de acuerdo, disminuye la presión de la unanimidad. Esto facilita que pueda expresar una opinión diferente.",
+    remember: "Concepto clave: Ruptura de la unanimidad — basta un aliado o disidente para que la conformidad disminuya."
+  },
+  {
+    id: "P17",
+    question: "¿Quién desarrolló la teoría de las minorías activas?",
+    options: [
+      { key: "a", text: "Solomon Asch." },
+      { key: "b", text: "Kurt Lewin." },
+      { key: "c", text: "Albert Bandura." },
+      { key: "d", text: "Serge Moscovici." }
+    ],
+    correct: "d",
+    explanation: "Serge Moscovici desarrolló la teoría de las minorías activas para explicar cómo grupos minoritarios pueden influir en la mayoría y promover cambios en las ideas, actitudes y comportamientos sociales.",
+    remember: "Concepto clave: Teoría de las minorías activas formulada por Serge Moscovici."
+  },
+  {
+    id: "P18",
+    question: "¿Qué ocurre cuando una norma grupal persiste incluso cuando el grupo está ausente?",
+    options: [
+      { key: "a", text: "La persona mantiene el comportamiento aprendido en el grupo, incluso cuando está sola." },
+      { key: "b", text: "La persona olvida inmediatamente la norma." },
+      { key: "c", text: "La conducta depende exclusivamente de la presencia de un líder." },
+      { key: "d", text: "La norma pierde toda influencia." }
+    ],
+    correct: "a",
+    explanation: "Las normas grupales pueden interiorizarse y convertirse en pautas de comportamiento individuales. Por ello, una persona puede continuar respetándolas aunque los demás integrantes del grupo no estén presentes.",
+    remember: "Concepto clave: Interiorización de normas grupales — la pauta se mantiene incluso en ausencia del grupo."
+  },
+  {
+    id: "P19",
+    question: "¿Cómo definen Baron y Byrne (2005) la conformidad?",
+    options: [
+      { key: "a", text: "Como una influencia social mediante la cual los individuos modifican sus actitudes o comportamientos para ajustarse a las normas sociales." },
+      { key: "b", text: "Como una conducta que elimina toda influencia grupal." },
+      { key: "c", text: "Como una decisión exclusivamente individual." },
+      { key: "d", text: "Como el rechazo permanente de las normas sociales." }
+    ],
+    correct: "a",
+    explanation: "La conformidad es un proceso de influencia social en el que las personas adaptan sus actitudes o comportamientos a las expectativas y normas de un grupo.",
+    remember: "Concepto clave: Conformidad social (Baron y Byrne, 2005) — modificar actitudes o conductas para ajustarse a normas sociales."
+  },
+  {
+    id: "P20",
+    question: "Según Myers (2003), ¿cuál es el tamaño inicial de grupo en el que suele observarse una influencia significativa sobre la conformidad?",
+    options: [
+      { key: "a", text: "Una persona." },
+      { key: "b", text: "Entre tres y cinco personas." },
+      { key: "c", text: "Entre diez y quince personas." },
+      { key: "d", text: "Más de veinte personas." }
+    ],
+    correct: "b",
+    explanation: "La influencia de la mayoría puede aumentar cuando una persona se enfrenta a un grupo de varias personas que mantienen una posición común. Sin embargo, el efecto de la conformidad no crece indefinidamente con el tamaño del grupo.",
+    remember: "Concepto clave: Tamaño del grupo e influencia social (Myers, 2003) — impacto significativo entre 3 y 5 personas."
+  },
+  {
+    id: "P21",
+    question: "¿Qué mecanismo de resistencia a la persuasión se utiliza cuando una persona cambia de canal o bloquea los anuncios publicitarios?",
+    options: [
+      { key: "a", text: "Contraargumentación." },
+      { key: "b", text: "Evitación selectiva." },
+      { key: "c", text: "Reactancia psicológica." },
+      { key: "d", text: "Conformidad normativa." }
+    ],
+    correct: "b",
+    explanation: "Cambiar de canal o bloquear anuncios son ejemplos de evitación selectiva, porque la persona reduce voluntariamente su exposición a mensajes que podrían influir en sus actitudes o decisiones.",
+    remember: "Concepto clave: Evitación selectiva — bloquear o cambiar de canal para evitar mensajes persuasivos."
+  },
+  {
+    id: "P22",
+    question: "¿Cómo define Baron y Byrne (1994) la reactancia psicológica?",
+    options: [
+      { key: "a", text: "Como la aceptación voluntaria de las normas sociales." },
+      { key: "b", text: "Como la influencia de la mayoría sobre las decisiones individuales." },
+      { key: "c", text: "Como una reacción negativa ante los intentos de otras personas de reducir la libertad individual." },
+      { key: "d", text: "Como la ausencia de motivación para tomar decisiones." }
+    ],
+    correct: "c",
+    explanation: "La reactancia psicológica aparece cuando una persona percibe que su libertad de elegir o actuar está siendo amenazada. Como respuesta, puede intentar recuperar esa libertad.",
+    remember: "Concepto clave: Reactancia psicológica (Baron y Byrne, 1994) — reacción negativa ante la reducción de la libertad individual."
+  },
+  {
+    id: "P23",
+    question: "¿Cómo definen Baron y Byrne (1994) las actitudes?",
+    options: [
+      { key: "a", text: "Como comportamientos que no tienen relación con las opiniones." },
+      { key: "b", text: "Como evaluaciones de prácticamente cualquier aspecto del mundo social." },
+      { key: "c", text: "Como respuestas exclusivamente biológicas." },
+      { key: "d", text: "Como normas impuestas por las instituciones." }
+    ],
+    correct: "b",
+    explanation: "Las actitudes son evaluaciones favorables o desfavorables que las personas desarrollan hacia objetos, individuos, grupos, situaciones o acontecimientos del entorno social.",
+    remember: "Concepto clave: Actitudes sociales (Baron y Byrne, 1994) — evaluaciones de prácticamente cualquier aspecto del mundo social."
+  },
+  {
+    id: "P24",
+    question: "¿Cuáles son los pasos del aprendizaje por observación según Bandura?",
+    options: [
+      { key: "a", text: "Percepción, imitación, repetición y evaluación." },
+      { key: "b", text: "Motivación, percepción, memoria y aceptación." },
+      { key: "c", text: "Atención, retención, reproducción y motivación." },
+      { key: "d", text: "Observación, castigo, recompensa y aprendizaje." }
+    ],
+    correct: "c",
+    explanation: "Bandura establece cuatro procesos fundamentales para el aprendizaje por observación: prestar atención al modelo, retener la información, reproducir la conducta observada y tener motivación para realizarla.",
+    remember: "Concepto clave: Pasos del aprendizaje observacional (Bandura) — Atención, retención, reproducción y motivación."
+  },
+  {
+    id: "P25",
+    question: "¿Quién formuló la Teoría del Aprendizaje Social en 1977?",
+    options: [
+      { key: "a", text: "B. F. Skinner." },
+      { key: "b", text: "Jean Piaget." },
+      { key: "c", text: "Albert Bandura." },
+      { key: "d", text: "Lev Vygotsky." }
+    ],
+    correct: "c",
+    explanation: "Albert Bandura formuló la Teoría del Aprendizaje Social, que sostiene que las personas pueden aprender nuevas conductas mediante la observación y la imitación del comportamiento de otras personas. Este aprendizaje también depende de factores cognitivos, como la atención, la memoria y la motivación.",
+    remember: "No aprendemos únicamente mediante la experiencia directa; también aprendemos observando las acciones de los demás y sus consecuencias (Albert Bandura, 1977)."
+  },
+  {
+    id: "P26",
+    question: "¿Qué factores definen la fuerza de una actitud?",
+    options: [
+      { key: "a", text: "Edad, sexo, educación y ocupación." },
+      { key: "b", text: "Cultura, religión, economía y política." },
+      { key: "c", text: "Experiencia, personalidad, familia y comunidad." },
+      { key: "d", text: "Intensidad, importancia, conocimiento y accesibilidad." }
+    ],
+    correct: "d",
+    explanation: "La fuerza de una actitud depende de características como la intensidad con que se sostiene, la importancia que tiene para la persona, el conocimiento que posee sobre el tema y la facilidad con la que puede recordar esa actitud.",
+    remember: "Concepto clave: Fuerza de las actitudes — Intensidad, importancia, conocimiento y accesibilidad."
+  },
+  {
+    id: "P27",
+    question: "¿Qué caracteriza a la evitación selectiva?",
+    options: [
+      { key: "a", text: "Buscar información que contradiga nuestras creencias." },
+      { key: "b", text: "Desviar la atención de mensajes contrarios a las actitudes que se defienden." },
+      { key: "c", text: "Aceptar todos los mensajes persuasivos." },
+      { key: "d", text: "Cambiar de actitud ante cualquier opinión diferente." }
+    ],
+    correct: "b",
+    explanation: "La evitación selectiva consiste en evitar o reducir la exposición a mensajes que contradicen las propias creencias y actitudes. De esta manera, la persona intenta proteger sus posiciones personales.",
+    remember: "Concepto clave: Evitación selectiva — proteger las propias creencias desviando la atención de mensajes contrarios."
+  },
+  {
+    id: "P28",
+    question: "¿En qué consiste la «advertencia» como mecanismo de resistencia a la persuasión?",
+    options: [
+      { key: "a", text: "En aceptar inmediatamente los argumentos de quien intenta persuadir." },
+      { key: "b", text: "En tener conocimiento previo de que se será objeto de un intento de persuasión." },
+      { key: "c", text: "En evitar cualquier contacto con otras personas." },
+      { key: "d", text: "En cambiar de opinión para obtener la aceptación del grupo." }
+    ],
+    correct: "b",
+    explanation: "La advertencia consiste en informar anticipadamente a una persona que alguien intentará cambiar sus actitudes, opiniones o creencias. Esta anticipación permite prepararse mentalmente, analizar los argumentos que recibirá y desarrollar respuestas para defender su posición.",
+    remember: "Cuando una persona sabe de antemano que intentarán convencerla, puede prepararse para evaluar críticamente el mensaje y defender sus propias ideas."
+  },
+  {
+    id: "P29",
+    question: "¿Qué función de las actitudes permite utilizar un marco mental para interpretar la información?",
+    options: [
+      { key: "a", text: "Función expresiva." },
+      { key: "b", text: "Función instrumental." },
+      { key: "c", text: "Función cognitiva." },
+      { key: "d", text: "Función defensiva." }
+    ],
+    correct: "c",
+    explanation: "La función cognitiva de las actitudes permite organizar, interpretar y comprender la información del entorno. Las actitudes actúan como marcos de referencia que ayudan a las personas a dar sentido a las experiencias sociales.",
+    remember: "Concepto clave: Función cognitiva de las actitudes — marco mental de referencia para organizar e interpretar la información."
+  },
+  {
+    id: "P30",
+    question: "¿Qué factores definen la fuerza de una actitud?",
+    options: [
+      { key: "a", text: "Intensidad, importancia, conocimiento y accesibilidad." },
+      { key: "b", text: "Edad, sexo, educación y ocupación." },
+      { key: "c", text: "Economía, política, religión y cultura." },
+      { key: "d", text: "Experiencia, personalidad, familia y comunidad." }
+    ],
+    correct: "a",
+    explanation: "La fuerza de una actitud está relacionada con la intensidad de la evaluación, la importancia que representa para el individuo, el conocimiento que posee sobre el objeto de actitud y la facilidad con la que puede acceder a ella mentalmente.",
+    remember: "Concepto clave: Fuerza de las actitudes — Intensidad, importancia, conocimiento y accesibilidad."
+  },
+  {
+    id: "P31",
+    question: "¿Quién formuló la Teoría del Aprendizaje Social en 1977?",
+    options: [
+      { key: "a", text: "Albert Bandura." },
+      { key: "b", text: "Solomon Asch." },
+      { key: "c", text: "Jack Brehm." },
+      { key: "d", text: "Serge Moscovici." }
+    ],
+    correct: "a",
+    explanation: "Albert Bandura desarrolló la Teoría del Aprendizaje Social, destacando que las personas aprenden observando e imitando las conductas de otros. Su propuesta reconoce la interacción entre el comportamiento, los factores personales y el ambiente.",
+    remember: "Concepto clave: Aprendizaje social y observacional — Albert Bandura (1977)."
+  }
+];
+
+let quizQuestions = [];
+let currentIndex = 0;
+let userHistory = [];
+let isAnswered = false;
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startQuiz() {
+  quizQuestions = shuffleArray(QUESTIONS_DB);
+  currentIndex = 0;
+  userHistory = [];
+  document.getElementById("screen-start").classList.add("hidden");
+  document.getElementById("screen-results").classList.add("hidden");
+  document.getElementById("screen-quiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  isAnswered = false;
+  const q = quizQuestions[currentIndex];
+  const total = quizQuestions.length;
+  const pct = Math.round((currentIndex / total) * 100);
+
+  document.getElementById("q-counter").textContent = `Pregunta ${currentIndex + 1} de ${total}`;
+  document.getElementById("q-code").textContent = `Banco: ${q.id}`;
+  document.getElementById("q-pct").textContent = `${pct}%`;
+  document.getElementById("progress-fill").style.width = `${pct}%`;
+
+  const container = document.getElementById("question-container");
+  const fb = document.getElementById("feedback-container");
+  fb.classList.add("hidden");
+  fb.innerHTML = "";
+
+  const btnNext = document.getElementById("btn-next");
+  btnNext.classList.add("hidden");
+  btnNext.textContent = currentIndex === total - 1 ? "Ver resultados finales →" : "Siguiente pregunta →";
+
+  let html = `<div class="question-text">${q.question}</div><div class="options-list">`;
+  q.options.forEach(opt => {
+    html += `
+      <button class="option-item" id="opt-${opt.key}" onclick="selectOption('${opt.key}')">
+        <span class="opt-marker">${opt.key.toUpperCase()}</span>
+        <span>${opt.text}</span>
+      </button>`;
+  });
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function selectOption(selectedKey) {
+  if (isAnswered) return;
+  isAnswered = true;
+
+  const q = quizQuestions[currentIndex];
+  const isCorrect = selectedKey === q.correct;
+  const chosenOpt = q.options.find(o => o.key === selectedKey);
+  const correctOpt = q.options.find(o => o.key === q.correct);
+
+  q.options.forEach(opt => {
+    const btn = document.getElementById(`opt-${opt.key}`);
+    btn.classList.add("locked");
+    if (opt.key === q.correct) btn.classList.add("correct");
+    else if (opt.key === selectedKey && !isCorrect) btn.classList.add("incorrect");
+  });
+
+  userHistory.push({
+    questionObj: q,
+    isCorrect,
+    userAnswerText: `${chosenOpt.key.toUpperCase()}. ${chosenOpt.text}`,
+    correctAnswerText: `${correctOpt.key.toUpperCase()}. ${correctOpt.text}`
+  });
+
+  const fb = document.getElementById("feedback-container");
+  fb.className = `feedback-box ${isCorrect ? "is-correct" : "is-incorrect"}`;
+  fb.innerHTML = `
+    <div class="feedback-header">
+      ${isCorrect ? "✔ ¡Respuesta Correcta!" : "✖ Respuesta Incorrecta"}
+    </div>
+    <div class="feedback-answer">
+      <strong>Alternativa correcta:</strong> ${correctOpt.key.toUpperCase()}. ${correctOpt.text}
+    </div>
+    <div class="feedback-exp"><strong>Explicación académica:</strong> ${q.explanation}</div>
+    <div class="remember-card">
+      <strong>PARA RECORDAR</strong>
+      ${q.remember}
+    </div>
+  `;
+  fb.classList.remove("hidden");
+
+  const donePct = Math.round(((currentIndex + 1) / quizQuestions.length) * 100);
+  document.getElementById("q-pct").textContent = `${donePct}%`;
+  document.getElementById("progress-fill").style.width = `${donePct}%`;
+  document.getElementById("btn-next").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < quizQuestions.length) {
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById("screen-quiz").classList.add("hidden");
+  document.getElementById("screen-results").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const total = userHistory.length;
+  const correctCount = userHistory.filter(h => h.isCorrect).length;
+  const incorrectCount = total - correctCount;
+  const pctOk = ((correctCount / total) * 100).toFixed(1);
+  const pctBad = ((incorrectCount / total) * 100).toFixed(1);
+  const grade10 = ((correctCount / total) * 10).toFixed(2);
+
+  document.getElementById("res-total").textContent = total;
+  document.getElementById("res-correct").textContent = correctCount;
+  document.getElementById("res-incorrect").textContent = incorrectCount;
+  document.getElementById("res-pct-ok").textContent = `${pctOk}%`;
+  document.getElementById("res-pct-bad").textContent = `${pctBad}%`;
+  document.getElementById("res-grade").textContent = grade10;
+
+  const circumference = 2 * Math.PI * 74;
+  const offset = circumference - (correctCount / total) * circumference;
+  const circle = document.getElementById("donut-circle");
+  circle.style.stroke = grade10 >= 7 ? "#10b981" : (grade10 >= 5 ? "#f59e0b" : "#ef4444");
+  setTimeout(() => { circle.style.strokeDashoffset = offset; }, 80);
+
+  renderReviewList("all");
+}
+
+function filterReview(mode, btn) {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderReviewList(mode);
+}
+
+function renderReviewList(mode) {
+  const list = document.getElementById("review-list");
+  const filtered = userHistory.filter(item => {
+    if (mode === "correct") return item.isCorrect;
+    if (mode === "incorrect") return !item.isCorrect;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<p style="color:var(--text-muted); padding:1rem 0;">No hay preguntas en esta categoría.</p>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(item => `
+    <div class="review-item ${item.isCorrect ? "r-ok" : "r-bad"}">
+      <div class="review-head">
+        <span>Pregunta original: ${item.questionObj.id}</span>
+        <span class="badge-status">${item.isCorrect ? "✔ Correcta" : "✖ Incorrecta"}</span>
+      </div>
+      <div class="review-q">${item.questionObj.question}</div>
+      <div class="review-detail">
+        <div><strong>Tu respuesta:</strong> ${item.userAnswerText}</div>
+        <div style="margin-top:0.35rem; color:#065f46;"><strong>Respuesta correcta:</strong> ${item.correctAnswerText}</div>
+      </div>
+      <div style="font-size:0.88rem; color:#334155; margin-bottom:0.5rem;"><strong>Explicación:</strong> ${item.questionObj.explanation}</div>
+      <div class="remember-card">
+        <strong>PARA RECORDAR</strong>
+        ${item.questionObj.remember}
+      </div>
+    </div>
+  `).join("");
+}
+
+function downloadHTML() {
+  const fullHTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([fullHTML], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "index.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
